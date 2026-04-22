@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tokyo 2026 — Our Itinerary</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--sage:#7A8F6D;--sage-light:#D4DEC8;--sage-bg:#F0F4EB;--cream:#FBF9F4;--warm:#F5F0E7;--ink:#2C2C2C;--muted:#8A8580;--rose:#C4837A;--gold:#B89B5E;--border:#E8E3DA;--serif:'Libre Baskerville',Georgia,serif;--body:'Karla',sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* TOOLBAR */
+.toolbar{position:sticky;top:0;z-index:100;background:var(--cream);border-bottom:1px solid var(--border);padding:12px 40px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px)}
+.toolbar-left{display:flex;align-items:center;gap:16px}
+.toolbar-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
+.toolbar-hint{font-size:12px;color:var(--muted);background:var(--sage-bg);padding:4px 12px;border-radius:20px}
+.toolbar-actions{display:flex;gap:8px}
+.btn{font-family:var(--body);font-size:12px;font-weight:600;padding:8px 18px;border-radius:6px;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--sage);color:#fff}
+.btn-primary:hover{background:#6B7F5E}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{background:var(--warm);color:var(--ink)}
+
+/* EDITABLE STYLES */
+[contenteditable]{outline:none;border-radius:4px;transition:background .2s,box-shadow .2s}
+[contenteditable]:hover{background:rgba(122,143,109,.06)}
+[contenteditable]:focus{background:rgba(122,143,109,.1);box-shadow:0 0 0 2px rgba(122,143,109,.2)}
+
+/* HEADER */
+.header{padding:80px 40px 60px;text-align:center;position:relative}
+.header::before{content:'';position:absolute;top:20px;left:50%;transform:translateX(-50%);width:200px;height:200px;background:radial-gradient(circle,var(--sage-light) 0%,transparent 70%);opacity:.3;pointer-events:none}
+.header h1{font-family:var(--serif);font-size:clamp(36px,6vw,56px);font-weight:400;letter-spacing:-1px;line-height:1.15;position:relative}
+.header h1 em{font-style:italic;color:var(--sage)}
+.header-sub{font-size:15px;color:var(--muted);margin-top:12px;font-weight:300}
+.header-meta{display:flex;gap:24px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.header-tag{font-size:12px;color:var(--sage);background:var(--sage-bg);padding:6px 16px;border-radius:20px;font-weight:500}
+
+/* CONTAINER */
+.container{max-width:860px;margin:0 auto;padding:0 40px}
+
+/* DAY BLOCKS */
+.day-block{margin-bottom:60px;position:relative}
+.day-header{display:flex;align-items:baseline;gap:16px;margin-bottom:6px;flex-wrap:wrap}
+.day-num{font-family:var(--serif);font-size:14px;font-weight:700;color:#fff;background:var(--sage);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.day-date{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:1px;text-transform:uppercase}
+.day-title{font-family:var(--serif);font-size:24px;font-weight:700;margin-bottom:4px}
+.day-subtitle{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:20px}
+
+/* IMAGE ROW */
+.day-img{width:100%;height:220px;object-fit:cover;border-radius:8px;margin-bottom:20px;display:block}
+
+/* ITINERARY ITEMS */
+.itin-list{display:flex;flex-direction:column;gap:0}
+.itin-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);position:relative;align-items:flex-start;transition:background .2s}
+.itin-item:hover{background:rgba(122,143,109,.03);margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:6px}
+.itin-time-col{min-width:80px;flex-shrink:0;padding-top:2px}
+.itin-time{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:3px;display:inline-block}
+.t-morning{background:#FDF2E0;color:#B8860B}
+.t-lunch{background:#FDE8E5;color:#C4837A}
+.t-afternoon{background:#E3EFF8;color:#4A7FB5}
+.t-dinner{background:#F0E4F5;color:#8B5E9B}
+.t-explore{background:#E0F2EE;color:#4A8B7A}
+.itin-body{flex:1}
+.itin-title{font-family:var(--serif);font-size:16px;font-weight:700;margin-bottom:4px}
+.itin-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* DELETE + ADD BUTTONS */
+.delete-btn{position:absolute;right:0;top:16px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--cream);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
+.itin-item:hover .delete-btn{opacity:1}
+.delete-btn:hover{background:#FDE8E5;color:var(--rose);border-color:var(--rose)}
+.add-btn{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 16px;border:1px dashed var(--border);border-radius:6px;background:transparent;color:var(--muted);font-family:var(--body);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;width:100%}
+.add-btn:hover{background:var(--sage-bg);border-color:var(--sage);color:var(--sage)}
+.add-btn .plus{width:20px;height:20px;border-radius:50%;background:var(--sage-bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--sage)}
+
+/* ADD DAY BUTTON */
+.add-day-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:40px auto;padding:12px 28px;border:1px dashed var(--border);border-radius:8px;background:transparent;color:var(--muted);font-family:var(--body);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.add-day-btn:hover{background:var(--sage-bg);border-color:var(--sage);color:var(--sage)}
+
+/* SECTION DIVIDERS */
+.section-divider{text-align:center;padding:60px 0 40px;position:relative}
+.section-divider::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:1px;background:var(--border)}
+.section-divider span{background:var(--cream);padding:0 20px;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);font-weight:600;position:relative}
+
+/* FOOD SECTION */
+.food-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.food-card{background:var(--warm);border-radius:8px;overflow:hidden;transition:transform .2s}
+.food-card:hover{transform:translateY(-2px)}
+.food-card-img{height:140px;object-fit:cover;width:100%;display:block}
+.food-card-body{padding:16px}
+.food-card-title{font-family:var(--serif);font-size:15px;font-weight:700;margin-bottom:2px}
+.food-card-loc{font-size:11px;color:var(--sage);margin-bottom:4px;font-weight:600}
+.food-card-desc{font-size:12px;color:var(--muted)}
+.food-card-price{float:right;font-size:11px;font-weight:700;color:var(--rose);background:rgba(196,131,122,.1);padding:2px 10px;border-radius:3px}
+
+/* NOTES SECTION */
+.notes-section{margin-top:60px;padding:32px;background:var(--warm);border-radius:8px;border:1px solid var(--border)}
+.notes-section h3{font-family:var(--serif);font-size:18px;margin-bottom:12px}
+.notes-area{min-height:100px;font-size:14px;color:var(--muted);line-height:1.8}
+
+/* PRACTICAL */
+.practical-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.prac-card{background:var(--warm);border-radius:8px;padding:24px;border:1px solid var(--border)}
+.prac-card h4{font-family:var(--serif);font-size:14px;font-weight:700;margin-bottom:8px}
+.prac-card p{font-size:13px;color:var(--muted);line-height:1.7}
+.prac-icon{font-size:22px;margin-bottom:10px}
+
+
+.autosave-toast{position:fixed;right:16px;bottom:16px;background:rgba(44,44,44,.9);color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;z-index:9999;opacity:0;transform:translateY(10px);transition:all .25s}
+.autosave-toast.show{opacity:1;transform:translateY(0)}
+
+/* PRINT STYLES */
+@media print{
+  .toolbar,.delete-btn,.add-btn,.add-day-btn{display:none!important}
+  body{background:#fff}
+  .header{padding:40px 0 30px}
+  .container{max-width:100%;padding:0 20px}
+  .day-block{page-break-inside:avoid}
+  [contenteditable]:hover,[contenteditable]:focus{background:none;box-shadow:none}
+}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .toolbar{padding:10px 16px;flex-direction:column;gap:8px}
+  .container{padding:0 16px}
+  .header{padding:60px 16px 40px}
+  .food-grid,.practical-grid{grid-template-columns:1fr}
+  .day-img{height:160px}
+  .header-meta{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-left">
+    <div class="toolbar-title">Tokyo 2026</div>
+    <div class="toolbar-hint">Tap any text to edit · Auto-saves on this device</div>
+  </div>
+  <div class="toolbar-actions">
+    <button class="btn btn-outline" onclick="resetEdits()">↺ Reset</button>
+    <button class="btn btn-outline" onclick="window.print()">🖨️ Print</button>
+    <button class="btn btn-primary" onclick="downloadHTML()">💾 Save Copy</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <h1 contenteditable>Our <em>Tokyo</em> Trip</h1>
+  <p class="header-sub" contenteditable>April 24 – April 30, 2026 · 7 Days</p>
+  <div class="header-meta">
+    <span class="header-tag">✈ Arrival Day · Apr 24</span>
+    <span class="header-tag">🏨 Centurion Hotel, Ueno</span>
+    <span class="header-tag">✈ Departure · Apr 30</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section-divider"><span>The Itinerary</span></div>
+
+  <!-- DAY 1 -->
+  <div class="day-block" id="day-1">
+    <div class="day-header">
+      <div class="day-num">1</div>
+      <span class="day-date" contenteditable>Friday, April 24</span>
+    </div>
+    <h2 class="day-title" contenteditable>Arrival Day — Ueno + Ameyoko</h2>
+    <p class="day-subtitle" contenteditable>Easy first day, walkable, no pressure</p>
+    <img class="day-img" src="https://rimage.gnst.jp/livejapan.com/public/article/detail/a/00/03/a0003134/img/basic/a0003134_main.jpg" alt="Ueno and Ameyoko">
+    <div class="itin-list">
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-morning">Morning</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Arrival + Transfer to Ueno</div>
+          <div class="itin-desc" contenteditable>Land, head to the hotel, drop bags, and take it easy before starting the trip properly.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()" title="Remove">×</button>
+      </div>
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-explore">Explore</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Ameyoko Market</div>
+          <div class="itin-desc" contenteditable>Street food strip right beside Ueno. Great first stop for snacks, small shopping, and an easy Tokyo atmosphere.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()" title="Remove">×</button>
+      </div>
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-afternoon">Afternoon</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Ueno Park</div>
+          <div class="itin-desc" contenteditable>Relaxed park stroll with lots of open space. Perfect for staying awake after the flight without overloading the day.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()" title="Remove">×</button>
+      </div>
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-dinner">Dinner</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Izakayas under the tracks</div>
+          <div class="itin-desc" contenteditable>Optional easy dinner if energy is still good. Casual, local, and close to the Ueno area.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()" title="Remove">×</button>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-block" id="day-2">
+    <div class="day-header">
+      <div class="day-num">2</div>
+      <span class="day-date" contenteditable>Saturday, April 25</span>
+    </div>
+    <h2 class="day-title" contenteditable>Mt. Fuji Day Trip</h2>
+    <p class="day-subtitle" contenteditable>Full-day nature and views day</p>
+    <img class="day-img" src="https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1400&q=80" alt="Mt Fuji">
+    <div class="itin-list">
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-morning">Early</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Travel to Mt. Fuji Area</div>
+          <div class="itin-desc" contenteditable>Leave early for a smoother day trip and more time around the Fuji / Kawaguchiko area.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button>
+      </div>
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-explore">Day</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Mt. Fuji / Kawaguchiko</div>
+          <div class="itin-desc" contenteditable>Enjoy the classic Mt. Fuji views, lake area, cafés, and sightseeing spots around the region.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button>
+      </div>
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-dinner">Evening</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Return to Tokyo</div>
+          <div class="itin-desc" contenteditable>Head back to the city and keep dinner simple near the hotel after a full day out.</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-block" id="day-3">
+    <div class="day-header"><div class="day-num">3</div><span class="day-date" contenteditable>Sunday, April 26</span></div>
+    <h2 class="day-title" contenteditable>Oi Racecourse Flea Market + Mass</h2>
+    <p class="day-subtitle" contenteditable>Relaxed local day with vintage browsing and church</p>
+    <img class="day-img" src="https://images.unsplash.com/photo-1513392928440-4d5d4d614df1?auto=format&fit=crop&w=1400&q=80" alt="Tokyo market">
+    <div class="itin-list">
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-morning">9AM–2PM</span></div><div class="itin-body"><div class="itin-title" contenteditable>Oi Racecourse Tokyo Flea Market</div><div class="itin-desc" contenteditable>Browse vintage finds, random Japanese goods, and secondhand treasures while the market is open.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-afternoon">Afternoon</span></div><div class="itin-body"><div class="itin-title" contenteditable>Attend Mass</div><div class="itin-desc" contenteditable>Look for a nearby Catholic church and build the rest of the afternoon around the most convenient service time.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-explore">Later</span></div><div class="itin-body"><div class="itin-title" contenteditable>Free Time</div><div class="itin-desc" contenteditable>Slow down after the market and church with a café stop, nearby wandering, or early rest.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 4 -->
+  <div class="day-block" id="day-4">
+    <div class="day-header"><div class="day-num">4</div><span class="day-date" contenteditable>Monday, April 27</span></div>
+    <h2 class="day-title" contenteditable>Asakusa — Culture + Food Day</h2>
+    <p class="day-subtitle" contenteditable>Temple morning, wagyu lunch, knife shopping, izakaya dinner</p>
+    <img class="day-img" src="https://cdn.cheapoguides.com/wp-content/uploads/sites/2/2020/05/sensoji-temple-iStock-1083328636-1024x684.jpg" alt="Sensoji Temple">
+    <div class="itin-list">
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-morning">Morning</span></div><div class="itin-body"><div class="itin-title" contenteditable>Senso-ji Temple</div><div class="itin-desc" contenteditable>Tokyo's oldest temple. Massive Kaminarimon gate, Nakamise-dori shopping street with traditional snacks. Arrive early before tour groups.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-lunch">Lunch</span></div><div class="itin-body"><div class="itin-title" contenteditable>Wagyu Ichinoya ★4.8</div><div class="itin-desc" contenteditable>TikTok-viral wagyu spot. Three-way set: grilled, over rice, with broth — ~¥3,000. Only 16 seats, so arrive before 11 AM to beat the queue.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-afternoon">PM</span></div><div class="itin-body"><div class="itin-title" contenteditable>Kappabashi Kitchen Street</div><div class="itin-desc" contenteditable>800m of shops selling Japanese knives, ceramics, and plastic food samples. Ask for engraving and bring your passport for tax-free shopping.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-dinner">Dinner</span></div><div class="itin-body"><div class="itin-title" contenteditable>Hoppy Street</div><div class="itin-desc" contenteditable>Asakusa's famous izakaya alley. Great for nikomi, yakitori, and an easy casual dinner around ¥1,000–2,500 per person.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 5 -->
+  <div class="day-block" id="day-5">
+    <div class="day-header"><div class="day-num">5</div><span class="day-date" contenteditable>Tuesday, April 28</span></div>
+    <h2 class="day-title" contenteditable>Ringram + DisneySea</h2>
+    <p class="day-subtitle" contenteditable>Meaningful morning appointment, then full DisneySea run</p>
+    <img class="day-img" src="https://images.unsplash.com/photo-1623742373514-0443630e6b8e?auto=format&fit=crop&w=1400&q=80" alt="Tokyo DisneySea">
+    <div class="itin-list">
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-morning">10:30–12</span></div><div class="itin-body"><div class="itin-title" contenteditable>Ringram Appointment</div><div class="itin-desc" contenteditable>Ring-making appointment from 10:30 AM to 12:00 PM.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-afternoon">Onwards</span></div><div class="itin-body"><div class="itin-title" contenteditable>DisneySea</div><div class="itin-desc" contenteditable>Head straight to DisneySea after the appointment and stay through the rest of the day.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 6 -->
+  <div class="day-block" id="day-6">
+    <div class="day-header"><div class="day-num">6</div><span class="day-date" contenteditable>Wednesday, April 29</span></div>
+    <h2 class="day-title" contenteditable>Harajuku + Shibuya</h2>
+    <p class="day-subtitle" contenteditable>Fashion, street culture, iconic crossing, viral blue ramen</p>
+    <img class="day-img" src="https://cdn.cheapoguides.com/wp-content/uploads/sites/2/2017/07/Takeshita-Crowds-Harajuku-iStock-624490332-aon168.jpg" alt="Harajuku and Shibuya">
+    <div class="itin-list">
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-morning">Morning</span></div><div class="itin-body"><div class="itin-title" contenteditable>Harajuku + Omotesando</div><div class="itin-desc" contenteditable>Takeshita Street for wild youth fashion and crepes, Cat Street for boutiques, and Omotesando for a more polished Tokyo feel.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-afternoon">PM</span></div><div class="itin-body"><div class="itin-title" contenteditable>Shibuya Crossing</div><div class="itin-desc" contenteditable>See the iconic crossing, browse Shibuya 109, and stop by Mega Don Quijote for snacks, gifts, and skincare.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-dinner">Dinner</span></div><div class="itin-body"><div class="itin-title" contenteditable>Kipposhi Blue Ramen</div><div class="itin-desc" contenteditable>Viral blue chicken ramen in Shibuya. Good for photos, but also genuinely good to eat. Around ¥1,200.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <!-- DAY 7 -->
+  <div class="day-block" id="day-7">
+    <div class="day-header"><div class="day-num">7</div><span class="day-date" contenteditable>Thursday, April 30</span></div>
+    <h2 class="day-title" contenteditable>Last Day — Wrap Up + Departure</h2>
+    <p class="day-subtitle" contenteditable>Revisit favorites, souvenir sweep, last snack stop, then airport</p>
+    <img class="day-img" src="https://cdn.cheapoguides.com/wp-content/uploads/sites/2/2020/05/akihabara-iStock-484915982-1024x683.jpg" alt="Akihabara">
+    <div class="itin-list">
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-morning">Morning</span></div><div class="itin-body"><div class="itin-title" contenteditable>Akihabara</div><div class="itin-desc" contenteditable>Anime, manga, arcades, maid cafés, and electronics. Easy final-day energy and close enough for a simple outing.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-afternoon">Midday</span></div><div class="itin-body"><div class="itin-title" contenteditable>Souvenir Sweep</div><div class="itin-desc" contenteditable>Don Quijote Ueno for quirky gifts and snack haul, plus Matsumoto Kiyoshi for Japanese skincare and beauty finds.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+      <div class="itin-item"><div class="itin-time-col"><span class="itin-time t-lunch">Finale</span></div><div class="itin-body"><div class="itin-title" contenteditable>Matcha Ice Cream → Airport</div><div class="itin-desc" contenteditable>Final dessert stop, early dinner if needed, then head to the airport around 9:00–9:30 PM. Skyliner to Narita takes about 36 minutes.</div></div><button class="delete-btn" onclick="this.closest('.itin-item').remove()">×</button></div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  </div>
+
+  <button class="add-day-btn" onclick="addDay()">+ Add another day</button>
+
+  <!-- PRACTICAL -->
+  <div class="section-divider"><span>Good to Know</span></div>
+
+  <div class="practical-grid">
+    <div class="prac-card"><div class="prac-icon">💴</div><h4>Money</h4><p contenteditable>Suica/PASMO IC card for all transit + stores. Carry cash — hole-in-walls are cash-only. 7-Eleven ATMs accept international cards.</p></div>
+    <div class="prac-card"><div class="prac-icon">🌤️</div><h4>Weather</h4><p contenteditable>Late April: 18–22°C (64–72°F). Comfortable but pack a light jacket for evenings. Bring a compact umbrella.</p></div>
+    <div class="prac-card"><div class="prac-icon">⚠️</div><h4>Golden Week</h4><p contenteditable>Apr 24–28 = pre-GW, normal crowds. Apr 29–30 = Golden Week starts, busier. Our 1:55 AM May 1 flight avoids the departure rush.</p></div>
+    <div class="prac-card"><div class="prac-icon">🚆</div><h4>Transport</h4><p contenteditable>Ueno is on the JR Yamanote Line. Reach anywhere in Tokyo in 15–30 min. All transit via Suica card — just tap and go.</p></div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="notes-section">
+    <h3>📝 Our Notes</h3>
+    <div class="notes-area" contenteditable>Click here to add any notes, wishlists, restaurant bookmarks, shopping lists, or reminders for the trip...</div>
+  </div>
+
+  <div style="text-align:center;padding:60px 0 40px;color:var(--muted);font-size:12px">
+    Made with ❤️ · Tokyo 2026
+  </div>
+
+</div>
+
+
+<script>
+const STORAGE_KEY = 'tokyo-itinerary-autosave-v1';
+
+function showToast(message) {
+  let toast = document.querySelector('.autosave-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'autosave-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+}
+
+function saveState(showMessage = false) {
+  try {
+    const container = document.querySelector('.container');
+    const header = document.querySelector('.header');
+    const payload = {
+      headerHTML: header.innerHTML,
+      containerHTML: container.innerHTML
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    if (showMessage) showToast('Saved');
+  } catch (error) {
+    console.error('Autosave failed:', error);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const payload = JSON.parse(raw);
+    if (payload.headerHTML) document.querySelector('.header').innerHTML = payload.headerHTML;
+    if (payload.containerHTML) document.querySelector('.container').innerHTML = payload.containerHTML;
+  } catch (error) {
+    console.error('Load failed:', error);
+  }
+}
+
+function resetEdits() {
+  const confirmed = confirm('Reset all edits on this device and go back to the original version?');
+  if (!confirmed) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function addItem(btn) {
+  const list = btn.previousElementSibling;
+  const item = document.createElement('div');
+  item.className = 'itin-item';
+  item.innerHTML = `
+    <div class="itin-time-col"><span class="itin-time t-morning" contenteditable>Time</span></div>
+    <div class="itin-body">
+      <div class="itin-title" contenteditable>New Activity</div>
+      <div class="itin-desc" contenteditable>Tap to add details...</div>
+    </div>
+    <button class="delete-btn" onclick="this.closest('.itin-item').remove(); saveState(true)" title="Remove">×</button>
+  `;
+  list.appendChild(item);
+  item.querySelector('.itin-title').focus();
+  saveState(true);
+}
+
+function addDay() {
+  const days = document.querySelectorAll('.day-block');
+  const newNum = days.length + 1;
+  const block = document.createElement('div');
+  block.className = 'day-block';
+  block.id = 'day-' + newNum;
+  block.innerHTML = `
+    <div class="day-header">
+      <div class="day-num">${newNum}</div>
+      <span class="day-date" contenteditable>New Day</span>
+    </div>
+    <h2 class="day-title" contenteditable>Day Title</h2>
+    <p class="day-subtitle" contenteditable>Add a subtitle...</p>
+    <div class="itin-list">
+      <div class="itin-item">
+        <div class="itin-time-col"><span class="itin-time t-morning" contenteditable>Time</span></div>
+        <div class="itin-body">
+          <div class="itin-title" contenteditable>Activity</div>
+          <div class="itin-desc" contenteditable>Tap to add details...</div>
+        </div>
+        <button class="delete-btn" onclick="this.closest('.itin-item').remove(); saveState(true)">×</button>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addItem(this)"><span class="plus">+</span> Add activity</button>
+  `;
+  document.querySelector('.add-day-btn').before(block);
+  block.querySelector('.day-title').focus();
+  saveState(true);
+}
+
+function downloadHTML() {
+  saveState(false);
+  const clone = document.documentElement.cloneNode(true);
+  const blob = new Blob(['<!DOCTYPE html>' + clone.outerHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tokyo-itinerary-autosave.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Saved copy downloaded');
+}
+
+document.addEventListener('input', function(event) {
+  if (event.target.matches('[contenteditable]')) {
+    saveState(false);
+  }
+});
+
+document.addEventListener('click', function(event) {
+  if (event.target.classList.contains('delete-btn')) {
+    saveState(true);
+  }
+});
+
+window.addEventListener('beforeunload', function() {
+  saveState(false);
+});
+
+loadState();
+</script>
+
+</body>
+</html>
